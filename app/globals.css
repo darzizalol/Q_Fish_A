@@ -15,6 +15,11 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   min-height: 100%;
 }
@@ -41,8 +46,10 @@ img {
 
 .shell {
   width: min(1200px, calc(100vw - 32px));
+  max-width: 100%;
   margin: 0 auto;
   padding: 32px 0 72px;
+  /* overflow: hidden would clip box-shadows; containment is handled per-child */
 }
 
 .hero {
@@ -87,6 +94,15 @@ img {
   line-height: 0.95;
 }
 
+.shell .page-title {
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  line-height: 1.2;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+  font-weight: 700;
+}
+
 .hero p,
 .lead,
 .muted {
@@ -112,11 +128,11 @@ img {
 }
 
 .artifact-grid {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
 
 .detail-grid {
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   margin-top: 24px;
 }
 
@@ -136,11 +152,13 @@ img {
 
 .panel {
   padding: 24px;
+  min-width: 0;
 }
 
 .stack {
   display: grid;
   gap: 20px;
+  min-width: 0;
 }
 
 .run-form {
@@ -277,6 +295,7 @@ img {
   border-radius: 22px;
   border: 1px solid var(--line);
   background: var(--panel-strong);
+  min-width: 0;
 }
 
 .card-header,
@@ -286,11 +305,27 @@ img {
   justify-content: space-between;
   align-items: flex-start;
   flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Flex children that hold text must be able to shrink below their content size */
+.card-header > *,
+.card-meta > * {
+  min-width: 0;
 }
 
 .mono {
   font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
   font-size: 0.88rem;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+/* Any strong/paragraph inside a card that may hold a URL */
+.card strong,
+.card p {
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .grid-two {
@@ -307,12 +342,44 @@ img {
 
 .code-block {
   overflow: auto;
+  max-height: 480px;
   padding: 16px;
   border-radius: 18px;
   background: #201813;
   color: #f7efe7;
   font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
   font-size: 0.85rem;
+  margin-top: 16px;
+}
+
+.raw-report-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.raw-report-summary::-webkit-details-marker {
+  display: none;
+}
+
+.raw-report-summary::before {
+  content: "▶";
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  transition: transform 160ms ease;
+  flex-shrink: 0;
+}
+
+details[open] .raw-report-summary::before {
+  transform: rotate(90deg);
+}
+
+.raw-report-title {
+  display: inline;
+  margin: 0;
 }
 
 .nav {
@@ -373,18 +440,30 @@ img {
     radial-gradient(circle at top right, rgba(216, 78, 42, 0.1), transparent 32%);
   color: #eaf2ef;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  max-height: 520px;
-  overflow: auto;
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+  transition: max-height 0.3s ease;
+}
+
+.terminal-shell.expanded {
+  max-height: 70vh;
 }
 
 .terminal-line {
   display: grid;
-  grid-template-columns: 84px 170px 92px 84px 1fr;
+  grid-template-columns: 72px minmax(90px, 160px) 88px 72px 1fr;
   gap: 12px;
   align-items: start;
   font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
   font-size: 0.84rem;
   line-height: 1.5;
+  min-width: 0;
+}
+
+.terminal-line > * {
+  min-width: 0;
 }
 
 .terminal-time,
@@ -429,6 +508,30 @@ img {
   color: #ffad9a;
 }
 
+.terminal-expand-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+
+.terminal-expand-btn {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: var(--ink-soft);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.terminal-expand-btn:hover {
+  background: rgba(28, 20, 15, 0.06);
+  color: var(--ink);
+}
+
 .terminal-alert {
   margin-top: 14px;
   padding: 12px 14px;
@@ -446,9 +549,74 @@ img {
   .terminal-summary-grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 640px) {
+  .terminal-shell {
+    max-height: 260px;
+    padding: 12px;
+  }
+
+  .terminal-shell.expanded {
+    max-height: 70vh;
+  }
 
   .terminal-line {
-    grid-template-columns: 1fr;
-    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .terminal-line:last-child {
+    border-bottom: none;
+  }
+
+  /* Row 1: time · state badge · provider */
+  .terminal-time,
+  .terminal-badge,
+  .terminal-provider {
+    display: inline;
+  }
+
+  .terminal-time {
+    font-size: 0.75rem;
+    color: #93a59e;
+  }
+
+  .terminal-time::after {
+    content: " · ";
+    color: rgba(147, 165, 158, 0.5);
+  }
+
+  .terminal-badge {
+    font-size: 0.7rem;
+  }
+
+  .terminal-provider {
+    font-size: 0.75rem;
+    color: #93a59e;
+  }
+
+  .terminal-provider::before {
+    content: " · ";
+    color: rgba(147, 165, 158, 0.5);
+  }
+
+  /* Row 2: phase + message on their own lines */
+  .terminal-phase {
+    display: block;
+    font-size: 0.75rem;
+    margin-top: 4px;
+    color: #f2d2a9;
+  }
+
+  .terminal-message {
+    display: block;
+    font-size: 0.82rem;
+    margin-top: 2px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 }

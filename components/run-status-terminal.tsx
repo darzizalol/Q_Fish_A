@@ -99,6 +99,7 @@ export function RunStatusTerminal({ initialDetail }: { initialDetail: QaRunDetai
   const [detail, setDetail] = useState(initialDetail);
   const [pendingAction, setPendingAction] = useState<"cancel" | "retry" | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
   const refreshRef = useRef<() => Promise<void>>(async () => {});
 
   refreshRef.current = async () => {
@@ -262,15 +263,25 @@ export function RunStatusTerminal({ initialDetail }: { initialDetail: QaRunDetai
         })}
       </div>
 
-      <div className="terminal-shell">
+      <div className="terminal-expand-row">
+        <button
+          className="terminal-expand-btn"
+          onClick={() => setIsExpanded((v) => !v)}
+          type="button"
+        >
+          {isExpanded ? "Collapse" : "Expand"}
+        </button>
+      </div>
+
+      <div className={`terminal-shell${isExpanded ? " expanded" : ""}`}>
         {lines.length ? (
           lines.map((event) => (
             <div className="terminal-line" key={event.id}>
-              <span className="terminal-time">{formatTimestamp(event.created_at)}</span>
-              <span className="terminal-phase">{getPhaseLabel(event.phase_key)}</span>
-              <span className={`terminal-badge ${event.state}`}>{event.state}</span>
-              <span className="terminal-provider">{event.provider}</span>
-              <span className="terminal-message">
+              <span className="terminal-time" data-label="Time">{formatTimestamp(event.created_at)}</span>
+              <span className="terminal-phase" data-label="Phase">{getPhaseLabel(event.phase_key)}</span>
+              <span className={`terminal-badge ${event.state}`} data-label="State">{event.state}</span>
+              <span className="terminal-provider" data-label="Provider">{event.provider}</span>
+              <span className="terminal-message" data-label="Message">
                 {event.message}
                 {event.error_detail ? ` (${event.error_detail})` : ""}
               </span>

@@ -85,22 +85,26 @@ export default async function RunDetailPage({
         </div>
 
         <div className="panel">
-          <h2>Raw report payload</h2>
-          <pre className="code-block">
-            {JSON.stringify(
-              {
-                finalReport: detail.run.final_report,
-                iterations: detail.iterations.map((iteration) => ({
-                  aiEvaluation: iteration.ai_evaluation,
-                  iteration: iteration.iteration_number,
-                  tinyfishResult: iteration.tinyfish_result
-                })),
-                repoDigest: detail.run.repo_digest
-              },
-              null,
-              2
-            )}
-          </pre>
+          <details>
+            <summary className="raw-report-summary">
+              <h2 className="raw-report-title">Raw report payload</h2>
+            </summary>
+            <pre className="code-block">
+              {JSON.stringify(
+                {
+                  finalReport: detail.run.final_report,
+                  iterations: detail.iterations.map((iteration) => ({
+                    aiEvaluation: iteration.ai_evaluation,
+                    iteration: iteration.iteration_number,
+                    tinyfishResult: iteration.tinyfish_result
+                  })),
+                  repoDigest: detail.run.repo_digest
+                },
+                null,
+                2
+              )}
+            </pre>
+          </details>
         </div>
       </div>
     </main>
