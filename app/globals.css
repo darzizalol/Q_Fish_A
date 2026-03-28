@@ -334,12 +334,121 @@ img {
   flex-wrap: wrap;
 }
 
+.terminal-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.phase-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.phase-chip {
+  display: grid;
+  gap: 8px;
+  min-width: 150px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.phase-chip.current {
+  border-color: rgba(11, 122, 117, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(11, 122, 117, 0.14);
+}
+
+.terminal-shell {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(19, 23, 28, 0.98), rgba(14, 17, 20, 0.96)),
+    radial-gradient(circle at top right, rgba(216, 78, 42, 0.1), transparent 32%);
+  color: #eaf2ef;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 520px;
+  overflow: auto;
+}
+
+.terminal-line {
+  display: grid;
+  grid-template-columns: 84px 170px 92px 84px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-family: "IBM Plex Mono", "SFMono-Regular", monospace;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.terminal-time,
+.terminal-provider {
+  color: #93a59e;
+}
+
+.terminal-phase {
+  color: #f2d2a9;
+}
+
+.terminal-message {
+  color: #f8f3ea;
+  word-break: break-word;
+}
+
+.terminal-badge {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-badge.started,
+.terminal-badge.heartbeat,
+.terminal-badge.info {
+  background: rgba(11, 122, 117, 0.2);
+  color: #83d7ca;
+}
+
+.terminal-badge.completed {
+  background: rgba(83, 182, 97, 0.2);
+  color: #8ee39a;
+}
+
+.terminal-badge.failed,
+.terminal-badge.cancelled {
+  background: rgba(216, 78, 42, 0.22);
+  color: #ffad9a;
+}
+
+.terminal-alert {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(216, 78, 42, 0.1);
+  color: var(--accent);
+}
+
 @media (max-width: 960px) {
   .hero,
   .detail-grid,
   .summary-grid,
   .stats-grid,
-  .grid-two {
+  .grid-two,
+  .terminal-summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .terminal-line {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

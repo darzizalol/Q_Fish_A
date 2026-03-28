@@ -5,6 +5,7 @@ import { AiCommentaryPanel } from "@/components/ai-commentary-panel";
 import { BugTimeline } from "@/components/bug-timeline";
 import { NetworkIssuesTable } from "@/components/network-issues-table";
 import { ReportSummary } from "@/components/report-summary";
+import { RunStatusTerminal } from "@/components/run-status-terminal";
 import { ScreenshotGallery } from "@/components/screenshot-gallery";
 import { getRunDetail } from "@/lib/db/runs";
 
@@ -46,6 +47,7 @@ export default async function RunDetailPage({
         </div>
 
         <ReportSummary detail={detail} />
+        <RunStatusTerminal initialDetail={detail} />
 
         <div className="detail-grid">
           <BugTimeline findings={detail.findings} iterations={detail.iterations} />

@@ -16,6 +16,11 @@ interface StreamState {
   streamingUrl: string | null;
 }
 
+interface TinyFishHeartbeat {
+  message: string;
+  meta?: Record<string, unknown>;
+}
+
 function tinyFishHeaders() {
   const env = getServerEnv();
 
@@ -37,7 +42,10 @@ function parseJsonLine(value: string) {
   }
 }
 
-async function parseSseResponse(response: Response) {
+async function parseSseResponse(
+  response: Response,
+  onHeartbeat?: (heartbeat: TinyFishHeartbeat) => Promise<void>
+) {
   if (!response.body) {
     throw new Error("TinyFish SSE response body was empty.");
   }
@@ -88,6 +96,10 @@ async function parseSseResponse(response: Response) {
       if (type === "STARTED" && typeof payload.run_id === "string") {
         state.runId = payload.run_id;
         state.status = "RUNNING";
+        await onHeartbeat?.({
+          message: `TinyFish run started: ${payload.run_id}`,
+          meta: payload
+        });
       } else if (
         type === "STREAMING_URL" &&
         typeof payload.streaming_url === "string"
@@ -99,6 +111,13 @@ async function parseSseResponse(response: Response) {
           receivedAt: new Date().toISOString(),
           type
         });
+        await onHeartbeat?.({
+          message:
+            typeof payload.message === "string"
+              ? payload.message
+              : "TinyFish emitted a progress update.",
+          meta: payload
+        });
       } else if (type === "COMPLETE") {
         state.status =
           typeof payload.status === "string"
@@ -108,6 +127,10 @@ async function parseSseResponse(response: Response) {
           payload.result && typeof payload.result === "object"
             ? (payload.result as Record<string, unknown>)
             : null;
+        await onHeartbeat?.({
+          message: `TinyFish run finished with status ${state.status}.`,
+          meta: payload
+        });
       }
     }
   }
@@ -133,7 +156,11 @@ async function getRun(runId: string) {
   };
 }
 
-async function runViaAsync(url: string, goal: string) {
+async function runViaAsync(
+  url: string,
+  goal: string,
+  onHeartbeat?: (heartbeat: TinyFishHeartbeat) => Promise<void>
+) {
   const response = await fetch("https://agent.tinyfish.ai/v1/automation/run-async", {
     body: JSON.stringify({ goal, url }),
     headers: tinyFishHeaders(),
@@ -150,9 +177,18 @@ async function runViaAsync(url: string, goal: string) {
     throw new Error("TinyFish async run did not return a run_id.");
   }
 
+  await onHeartbeat?.({
+    message: `TinyFish async run started: ${started.run_id}`,
+    meta: started as Record<string, unknown>
+  });
+
   for (let attempt = 0; attempt < 120; attempt += 1) {
     const current = await getRun(started.run_id);
     const status = current.status ?? "FAILED";
+    await onHeartbeat?.({
+      message: `TinyFish polling status: ${status}`,
+      meta: current as Record<string, unknown>
+    });
 
     if (status === "COMPLETED" || status === "FAILED" || status === "CANCELLED") {
       return {
@@ -175,7 +211,11 @@ async function runViaAsync(url: string, goal: string) {
   throw new Error(`Timed out waiting for TinyFish run ${started.run_id}.`);
 }
 
-export async function executeTinyFishGoal(params: { goal: string; url: string }) {
+export async function executeTinyFishGoal(params: {
+  goal: string;
+  onHeartbeat?: (heartbeat: TinyFishHeartbeat) => Promise<void>;
+  url: string;
+}) {
   try {
     const response = await fetch("https://agent.tinyfish.ai/v1/automation/run-sse", {
       body: JSON.stringify({ goal: params.goal, url: params.url }),
@@ -187,7 +227,7 @@ export async function executeTinyFishGoal(params: { goal: string; url: string })
       throw new Error(`TinyFish SSE run failed with status ${response.status}`);
     }
 
-    const streamState = await parseSseResponse(response);
+    const streamState = await parseSseResponse(response, params.onHeartbeat);
 
     return {
       error: streamState.status === "FAILED" ? "TinyFish reported a failed run." : null,
@@ -205,7 +245,7 @@ export async function executeTinyFishGoal(params: { goal: string; url: string })
       streamingUrl: streamState.streamingUrl
     } satisfies TinyFishExecutionResult;
   } catch (error) {
-    const asyncResult = await runViaAsync(params.url, params.goal);
+    const asyncResult = await runViaAsync(params.url, params.goal, params.onHeartbeat);
     return {
       ...asyncResult,
       error:

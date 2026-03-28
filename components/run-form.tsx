@@ -24,7 +24,19 @@ export function RunForm() {
         method: "POST"
       });
 
-      const payload = (await response.json()) as { error?: string; id?: string };
+      const payload = (await response.json()) as {
+        error?: string;
+        existingRunId?: string;
+        id?: string;
+      };
+
+      if (response.status === 409 && payload.existingRunId) {
+        startTransition(() => {
+          router.push(`/runs/${payload.existingRunId}`);
+          router.refresh();
+        });
+        return;
+      }
 
       if (!response.ok || !payload.id) {
         throw new Error(payload.error ?? "Unable to queue the run.");

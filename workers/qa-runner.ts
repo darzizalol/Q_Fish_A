@@ -1,3 +1,5 @@
+import "./load-env";
+
 import { claimNextQueuedRun } from "@/lib/db/runs";
 import { getServerEnv } from "@/lib/env";
 import { processRun } from "@/lib/qa/run-processor";

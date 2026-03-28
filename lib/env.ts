@@ -23,12 +23,23 @@ type ServerEnv = z.infer<typeof serverEnvSchema>;
 let clientEnvCache: ClientEnv | null = null;
 let serverEnvCache: ServerEnv | null = null;
 
+export function normalizeOptionalEnvValue(value: string | undefined) {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  return trimmed.length ? trimmed : undefined;
+}
+
 export function getClientEnv(): ClientEnv {
   if (!clientEnvCache) {
     clientEnvCache = clientEnvSchema.parse({
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL
+        normalizeOptionalEnvValue(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+      NEXT_PUBLIC_SUPABASE_URL: normalizeOptionalEnvValue(
+        process.env.NEXT_PUBLIC_SUPABASE_URL
+      )
     });
   }
 
@@ -38,17 +49,21 @@ export function getClientEnv(): ClientEnv {
 export function getServerEnv(): ServerEnv {
   if (!serverEnvCache) {
     serverEnvCache = serverEnvSchema.parse({
-      DATABASE_URL: process.env.DATABASE_URL,
-      GITHUB_TOKEN: process.env.GITHUB_TOKEN,
+      DATABASE_URL: normalizeOptionalEnvValue(process.env.DATABASE_URL),
+      GITHUB_TOKEN: normalizeOptionalEnvValue(process.env.GITHUB_TOKEN),
       MAX_QA_ITERATIONS: process.env.MAX_QA_ITERATIONS,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-      OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-      OPENAI_MODEL: process.env.OPENAI_MODEL,
+        normalizeOptionalEnvValue(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+      NEXT_PUBLIC_SUPABASE_URL: normalizeOptionalEnvValue(
+        process.env.NEXT_PUBLIC_SUPABASE_URL
+      ),
+      OPENAI_API_KEY: normalizeOptionalEnvValue(process.env.OPENAI_API_KEY),
+      OPENAI_MODEL: normalizeOptionalEnvValue(process.env.OPENAI_MODEL),
       RUN_ONCE: process.env.RUN_ONCE,
-      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
-      TINYFISH_API_KEY: process.env.TINYFISH_API_KEY,
+      SUPABASE_SERVICE_ROLE_KEY: normalizeOptionalEnvValue(
+        process.env.SUPABASE_SERVICE_ROLE_KEY
+      ),
+      TINYFISH_API_KEY: normalizeOptionalEnvValue(process.env.TINYFISH_API_KEY),
       WORKER_POLL_INTERVAL_MS: process.env.WORKER_POLL_INTERVAL_MS
     });
   }

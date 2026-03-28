@@ -6,6 +6,21 @@ export type QaRunStatus =
   | "failed"
   | "cancelled";
 
+export type QaRunEventState =
+  | "started"
+  | "heartbeat"
+  | "info"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export type QaRunEventProvider =
+  | "system"
+  | "github"
+  | "tinyfish"
+  | "openai"
+  | "database";
+
 export type FindingSeverity = "low" | "medium" | "high" | "critical";
 
 export type ArtifactKind =
@@ -79,6 +94,11 @@ export interface QaRunRecord {
   target_url: string;
   github_url: string;
   status: QaRunStatus;
+  current_phase: string | null;
+  phase_started_at: string | null;
+  last_heartbeat_at: string | null;
+  stuck_at: string | null;
+  stuck_reason: string | null;
   current_iteration: number;
   total_iterations: number;
   final_report: FinalReport | null;
@@ -147,10 +167,38 @@ export interface QaNetworkEventRecord {
   created_at: string;
 }
 
+export interface QaRunEventRecord {
+  id: string;
+  run_id: string;
+  iteration_number: number | null;
+  phase_key: string;
+  state: QaRunEventState;
+  message: string;
+  provider: QaRunEventProvider;
+  error_code: string | null;
+  error_detail: string | null;
+  meta: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface QaLiveRunStatus {
+  currentPhase: string | null;
+  currentPhaseLabel: string | null;
+  currentIteration: number;
+  completedPhases: string[];
+  isActive: boolean;
+  isStuck: boolean;
+  stuckReason: string | null;
+  lastHeartbeatAt: string | null;
+  phaseElapsedMs: number | null;
+}
+
 export interface QaRunDetail {
   run: QaRunRecord;
   iterations: QaIterationRecord[];
   findings: QaFindingRecord[];
   artifacts: QaArtifactRecord[];
   networkEvents: QaNetworkEventRecord[];
+  events: QaRunEventRecord[];
+  liveStatus: QaLiveRunStatus;
 }

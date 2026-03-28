@@ -17,9 +17,9 @@ export async function POST(
       return NextResponse.json({ error: "Run not found." }, { status: 404 });
     }
 
-    const activeIteration = [...detail.iterations]
-      .reverse()
-      .find((iteration) => iteration.tinyfish_run_id && !iteration.completed_at);
+    const activeIteration = [...detail.iterations].reverse().find(
+      (iteration) => !iteration.completed_at
+    );
 
     if (activeIteration?.tinyfish_run_id) {
       await cancelTinyFishRun(activeIteration.tinyfish_run_id).catch(() => null);

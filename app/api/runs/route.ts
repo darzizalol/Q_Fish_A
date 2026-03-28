@@ -41,7 +41,17 @@ export async function POST(request: Request) {
       totalIterations: getServerEnv().MAX_QA_ITERATIONS
     });
 
-    return NextResponse.json({ id: run.id, run }, { status: 201 });
+    if (run.kind === "duplicate") {
+      return NextResponse.json(
+        {
+          error: "A run for this target and repo is already in progress.",
+          existingRunId: run.existingRunId
+        },
+        { status: 409 }
+      );
+    }
+
+    return NextResponse.json({ id: run.run.id, run: run.run }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unable to create run." },
